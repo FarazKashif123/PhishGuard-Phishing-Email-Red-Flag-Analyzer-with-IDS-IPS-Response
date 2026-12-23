@@ -1,0 +1,38 @@
+{
+  "trusted_domains": [
+    "au.edu.pk",
+    "airuniversity.edu.pk",
+    "paypal.com",
+    "hbl.com",
+    "google.com",
+    "microsoft.com",
+    "coursera.org"
+  ],
+  "thresholds": {
+    "medium": 25,
+    "high": 50
+  },
+  "urgency_words": [
+    "urgent", "immediately", "within 24 hours", "within 2 hours", "act now",
+    "final notice", "last warning", "expires today", "right away", "asap"
+  ],
+  "threat_words": [
+    "suspended", "suspension", "locked", "deactivated", "terminated",
+    "legal action", "penalty", "unauthorized activity", "blocked"
+  ],
+  "credential_words": [
+    "verify your account", "confirm your password", "enter your password",
+    "update your login", "login details", "verify your identity",
+    "confirm your details", "bank details", "card number", "cnic"
+  ],
+  "url_shorteners": [
+    "bit.ly", "tinyurl.com", "goo.gl", "t.co", "ow.ly", "is.gd", "cutt.ly", "rb.gy"
+  ],
+  "dangerous_extensions": [
+    ".exe", ".scr", ".bat", ".cmd", ".js", ".vbs", ".ps1", ".jar", ".msi",
+    ".hta", ".iso", ".lnk", ".sh", ".apk"
+  ],
+  "macro_extensions": [
+    ".docm", ".xlsm", ".pptm", ".dotm"
+  ]
+}

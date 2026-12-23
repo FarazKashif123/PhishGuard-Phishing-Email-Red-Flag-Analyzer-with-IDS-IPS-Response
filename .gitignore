@@ -1,0 +1,10 @@
+# Created by setup.sh and phishguard.py at run time
+samples/
+inbox/
+quarantine/
+reports/
+logs/
+
+# Python
+__pycache__/
+*.pyc
