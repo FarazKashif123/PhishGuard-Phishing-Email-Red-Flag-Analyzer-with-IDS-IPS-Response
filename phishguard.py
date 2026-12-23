@@ -551,7 +551,12 @@ def unblock():
 def quarantine(path, raw, info):
     os.makedirs(QUARANTINE, exist_ok=True)
     os.chmod(QUARANTINE, 0o700)
-    dest = os.path.join(QUARANTINE, os.path.basename(path) + ".quarantined")
+    name = os.path.basename(path)
+    dest = os.path.join(QUARANTINE, name + ".quarantined")
+    n = 1
+    while os.path.exists(dest):    # keep earlier evidence with the same name
+        dest = os.path.join(QUARANTINE, f"{name}.{n}.quarantined")
+        n += 1
     with open(dest, "wb") as f:
         f.write(raw)
     os.chmod(dest, 0o600)          # Confidentiality: owner-only
