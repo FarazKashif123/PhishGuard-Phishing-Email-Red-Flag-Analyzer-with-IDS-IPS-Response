@@ -497,15 +497,16 @@ def ips_block(domains, ips, apply):
     if apply and not is_root():
         print(f"    {C.Y}Not root - showing commands only. Re-run with sudo to enforce.{C.END}")
         apply = False
-    hosts_text = ""
+    hosts_names = set()
     if os.path.exists(HOSTS_FILE):
         with open(HOSTS_FILE) as f:
-            hosts_text = f.read()
+            for line in f:
+                hosts_names.update(line.split("#", 1)[0].split()[1:])
     for d in domains:
         if d in bl["domains"]:
             continue
         if apply:
-            if d not in hosts_text:
+            if d not in hosts_names:
                 with open(HOSTS_FILE, "a") as f:
                     f.write(f"0.0.0.0 {d} {HOSTS_MARK}\n")
             print(f"    $ echo '0.0.0.0 {d}' >> /etc/hosts  -> {C.G}ok{C.END}")
