@@ -17,6 +17,7 @@ This was built as an Information Security Lab mini project and runs on a single 
 - [Red flags and scoring](#red-flags-and-scoring)
 - [Security concepts applied](#security-concepts-applied)
 - [Results](#results)
+- [Running the tests](#running-the-tests)
 - [Limitations](#limitations)
 - [Challenges and solutions](#challenges-and-solutions)
 - [Project files](#project-files)
@@ -161,6 +162,14 @@ What we observed:
 - Link text can lie. In sample 03 the visible text was the real portal address, but the link went to a fake domain.
 - Blocking must be reversible. The dry run and `unblock` were essential during testing.
 
+## Running the tests
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+The tests check the scores of all six sample emails, look-alike domain detection, audit log tampering, quarantine, hosts-file blocking and the HTML summary. They use temporary folders, so they need no root access and never change the real firewall or `/etc/hosts`.
+
 ## Limitations
 
 - An administrator has to maintain the trusted-domain list. A brand that is not on it cannot be detected as imitated.
@@ -190,6 +199,7 @@ What we observed:
 | `signatures/phishguard.hdb` | Custom ClamAV hash signatures |
 | `setup.sh` | Installs ClamAV, creates folders, generates samples and sets permissions |
 | `demo.sh` | Delivers sample emails to `inbox/` for a live demo |
+| `tests/` | Unit tests |
 
 The `samples/`, `inbox/`, `quarantine/`, `reports/` and `logs/` folders are created when you run the tool and are not committed.
 
