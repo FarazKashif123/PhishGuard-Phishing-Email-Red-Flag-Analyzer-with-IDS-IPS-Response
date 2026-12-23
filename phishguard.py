@@ -27,6 +27,7 @@ import sys
 import tempfile
 import time
 from email import policy
+from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
@@ -630,9 +631,9 @@ def write_html_summary(rows):
     colour = {"HIGH": "#c0392b", "MEDIUM": "#d68910", "LOW": "#1e8449"}
     trs = []
     for r in rows:
-        flags = "<br>".join(f"+{f['points']} {f['text']}" for f in r["findings"]) or "-"
+        flags = "<br>".join(f"+{f['points']} {escape(f['text'])}" for f in r["findings"]) or "-"
         trs.append(
-            f"<tr><td>{r['file']}</td><td>{r['subject']}</td>"
+            f"<tr><td>{escape(r['file'])}</td><td>{escape(r['subject'])}</td>"
             f"<td style='color:#fff;background:{colour[r['level']]};text-align:center'>"
             f"<b>{r['score']}</b><br>{r['level']}</td><td>{r['verdict']}</td>"
             f"<td style='font-size:12px'>{flags}</td></tr>")
