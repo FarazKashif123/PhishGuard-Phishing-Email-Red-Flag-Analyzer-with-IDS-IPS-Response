@@ -500,6 +500,12 @@ def block_targets(info, result, cfg):
     return sorted(domains), sorted(ips)
 
 
+def drop_ip_rule(action, ip):
+    """iptables only handles IPv4, so IPv6 addresses need ip6tables."""
+    tool = "ip6tables" if ipaddress.ip_address(ip).version == 6 else "iptables"
+    return [tool, action, "OUTPUT", "-d", ip, "-j", "DROP"]
+
+
 def ips_block(domains, ips, apply):
     """IPS: sinkhole domains in /etc/hosts and drop traffic with iptables."""
     bl = load_blocklist()
@@ -528,7 +534,7 @@ def ips_block(domains, ips, apply):
     for ip in ips:
         if ip in bl["ips"]:
             continue
-        ok = run(["iptables", "-A", "OUTPUT", "-d", ip, "-j", "DROP"], apply)
+        ok = run(drop_ip_rule("-A", ip), apply)
         if apply and ok:
             bl["ips"].append(ip)
     if apply:
@@ -546,7 +552,7 @@ def unblock():
         run(["iptables", "-D", "OUTPUT", "-p", "tcp", "--dport", "80", "-m", "string",
              "--string", d, "--algo", "bm", "-j", "DROP"], apply)
     for ip in bl["ips"]:
-        run(["iptables", "-D", "OUTPUT", "-d", ip, "-j", "DROP"], apply)
+        run(drop_ip_rule("-D", ip), apply)
     if apply and os.path.exists(HOSTS_FILE):
         with open(HOSTS_FILE) as f:
             lines = f.readlines()

@@ -135,6 +135,15 @@ class PhishGuardTest(unittest.TestCase):
         self.assertEqual(pg.find_words(words, "your account is blocked"), ["blocked"])
         self.assertEqual(pg.find_words(["card number"], "send card numbers"), ["card number"])
 
+    def test_ipv6_addresses_use_ip6tables(self):
+        with mock.patch.object(pg, "is_root", return_value=True), \
+                mock.patch.object(pg, "run", return_value=True) as run:
+            pg.ips_block([], ["192.0.2.1", "2001:db8::1"], True)
+            pg.unblock()
+        used = [(c.args[0][0], c.args[0][1]) for c in run.call_args_list]
+        self.assertEqual(used, [("iptables", "-A"), ("ip6tables", "-A"),
+                                ("iptables", "-D"), ("ip6tables", "-D")])
+
 
 if __name__ == "__main__":
     unittest.main()
