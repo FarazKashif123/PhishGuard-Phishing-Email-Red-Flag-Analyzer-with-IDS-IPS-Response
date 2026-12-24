@@ -194,6 +194,10 @@ def host_of(url):
         return ""
 
 
+def without_www(host):
+    return host[4:] if host.startswith("www.") else host
+
+
 def parse_email(raw):
     msg = email.message_from_bytes(raw, policy=policy.default)
     info = {
@@ -390,7 +394,7 @@ def analyse(info, cfg):
         if not h:
             continue
         shown = host_of(text) if URL_RE.match(text or "") else ""
-        if shown and shown != h and not h.endswith("." + shown):
+        if shown and without_www(shown) != without_www(h) and not h.endswith("." + shown):
             pts = 20
             flag(pts, "Link", "Confidentiality",
                  f"Link text shows '{shown}' but really goes to '{h}'")

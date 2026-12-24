@@ -118,6 +118,17 @@ class PhishGuardTest(unittest.TestCase):
             pg.cmd_watch(args, self.cfg)
         self.assertEqual(scanned, [b"first", b"second"])
 
+    def test_link_text_mismatch_ignores_www(self):
+        def mismatch(href, text):
+            raw = f'Content-Type: text/html\n\n<a href="{href}">{text}</a>'.encode()
+            findings = pg.analyse(pg.parse_email(raw), self.cfg)["findings"]
+            return any("Link text shows" in f["text"] for f in findings)
+
+        self.assertFalse(mismatch("https://example.com/a", "www.example.com"))
+        self.assertFalse(mismatch("https://www.example.com/a", "https://example.com"))
+        self.assertTrue(mismatch("https://evil.xyz/a", "www.example.com"))
+        self.assertTrue(mismatch("https://evil.com/a", "www.com"))
+
 
 if __name__ == "__main__":
     unittest.main()
