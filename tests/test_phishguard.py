@@ -144,6 +144,16 @@ class PhishGuardTest(unittest.TestCase):
         self.assertEqual(used, [("iptables", "-A"), ("ip6tables", "-A"),
                                 ("iptables", "-D"), ("ip6tables", "-D")])
 
+    def test_scan_skips_missing_files_and_scans_the_rest(self):
+        good = os.path.join(self.tmp, "good.eml")
+        with open(good, "w") as f:
+            f.write("From: a@example.com\nSubject: Hi\n\nHello")
+        args = mock.Mock(targets=[os.path.join(self.tmp, "missing.eml"), good],
+                         act=False, block=False, verbose=False)
+        with mock.patch.object(pg, "write_html_summary", return_value=self.tmp) as summary:
+            pg.cmd_scan(args, self.cfg)
+        self.assertEqual([r["file"] for r in summary.call_args.args[0]], ["good.eml"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -731,6 +731,9 @@ def collect(target):
 def cmd_scan(args, cfg):
     files = []
     for t in args.targets:
+        if not os.path.exists(t):
+            print(f"{C.Y}Skipping {t}: no such file or folder{C.END}")
+            continue
         files += collect(t)
     if not files:
         print("No .eml files found.")
