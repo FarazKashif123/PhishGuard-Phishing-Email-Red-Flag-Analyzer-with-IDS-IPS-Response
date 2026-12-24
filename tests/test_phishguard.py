@@ -92,6 +92,32 @@ class PhishGuardTest(unittest.TestCase):
         with open(self.hosts) as f:
             self.assertIn(f"0.0.0.0 evil.com {pg.HOSTS_MARK}", f.read())
 
+    def test_watch_scans_new_mail_that_reuses_a_quarantined_name(self):
+        inbox = os.path.join(self.tmp, "inbox")
+        path = os.path.join(inbox, "mail.eml")
+        args = mock.Mock(folder=inbox, interval=2, act=True, block=False, verbose=False)
+        arrivals = [b"first", b"second"]
+        scanned = []
+
+        def fake_process(f, *_):
+            with open(f, "rb") as mail:
+                scanned.append(mail.read())
+            os.remove(f)  # what quarantine does
+            return {"level": "HIGH", "score": 100}
+
+        def fake_sleep(seconds):
+            if seconds != args.interval:
+                return
+            if not arrivals:
+                raise KeyboardInterrupt
+            with open(path, "wb") as f:
+                f.write(arrivals.pop(0))
+
+        with mock.patch.object(pg, "process", fake_process), \
+                mock.patch.object(pg.time, "sleep", fake_sleep):
+            pg.cmd_watch(args, self.cfg)
+        self.assertEqual(scanned, [b"first", b"second"])
+
 
 if __name__ == "__main__":
     unittest.main()

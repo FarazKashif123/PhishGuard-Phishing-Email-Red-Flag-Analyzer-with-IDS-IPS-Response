@@ -749,7 +749,8 @@ def cmd_watch(args, cfg):
                           f"(score {r['score']}) !!!{C.END}\a")
                 elif r["level"] == "MEDIUM":
                     print(f"{C.Y}  ! Warning: suspicious email (score {r['score']}){C.END}")
-            seen = current | seen
+            # forget files that were quarantined, so a new mail with the same name is scanned
+            seen = {f for f in current if os.path.exists(f)}
             time.sleep(args.interval)
     except KeyboardInterrupt:
         print("\n[IDS] stopped.")
