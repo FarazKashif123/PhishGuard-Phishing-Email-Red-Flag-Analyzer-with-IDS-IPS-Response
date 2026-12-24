@@ -129,6 +129,12 @@ class PhishGuardTest(unittest.TestCase):
         self.assertTrue(mismatch("https://evil.xyz/a", "www.example.com"))
         self.assertTrue(mismatch("https://evil.com/a", "www.com"))
 
+    def test_keywords_match_from_the_start_of_a_word(self):
+        words = self.cfg["threat_words"]
+        self.assertEqual(pg.find_words(words, "your phone is unlocked"), [])
+        self.assertEqual(pg.find_words(words, "your account is blocked"), ["blocked"])
+        self.assertEqual(pg.find_words(["card number"], "send card numbers"), ["card number"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -325,6 +325,11 @@ def clamav_scan(data):
         os.unlink(path)
 
 
+def find_words(words, text):
+    """Phrases that start on a word boundary, so 'locked' is not found in 'unlocked'."""
+    return [w for w in words if re.search(r"\b" + re.escape(w), text)]
+
+
 def analyse(info, cfg):
     """KNOWLEDGE layer: turn parsed information into scored red flags."""
     trusted = cfg["trusted_domains"]
@@ -372,15 +377,15 @@ def analyse(info, cfg):
                      f"{mech.upper()} check result: {m.group(1)} (sender not verified)")
 
     # 3. Content / social engineering
-    hits = [w for w in cfg["urgency_words"] if w in all_text]
+    hits = find_words(cfg["urgency_words"], all_text)
     if hits:
         flag(min(20, 5 * len(hits)), "Content", "Availability",
              "Urgency pressure: " + ", ".join(f"'{h}'" for h in hits))
-    hits = [w for w in cfg["threat_words"] if w in all_text]
+    hits = find_words(cfg["threat_words"], all_text)
     if hits:
         flag(min(15, 5 * len(hits)), "Content", "Availability",
              "Threat / fear of loss: " + ", ".join(f"'{h}'" for h in hits))
-    hits = [w for w in cfg["credential_words"] if w in all_text]
+    hits = find_words(cfg["credential_words"], all_text)
     if hits:
         flag(15, "Content", "Confidentiality",
              "Asks for credentials/personal data: " + ", ".join(f"'{h}'" for h in hits))
